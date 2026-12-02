@@ -1,0 +1,48 @@
+
+export const initialBooks = [
+  {
+    id: 1,
+    title: "Atomic Habits",
+    author: "James Clear",
+    category: "Self Development",
+    price: 499,
+    stock: 8,
+    cover: "https://covers.openlibrary.org/b/isbn/9780735211292-L.jpg",
+  },
+  {
+    id: 2,
+    title: "The Psychology of Money",
+    author: "Morgan Housel",
+    category: "Finance",
+    price: 399,
+    stock: 5,
+    cover: "https://covers.openlibrary.org/b/isbn/9780857197689-L.jpg",
+  },
+  {
+    id: 3,
+    title: "Deep Work",
+    author: "Cal Newport",
+    category: "Productivity",
+    price: 450,
+    stock: 6,
+    cover: "https://covers.openlibrary.org/b/isbn/9781455586691-L.jpg",
+  },
+  {
+    id: 4,
+    title: "Sapiens",
+    author: "Yuval Noah Harari",
+    category: "History",
+    price: 550,
+    stock: 4,
+    cover: "https://covers.openlibrary.org/b/isbn/9780062316097-L.jpg",
+  },
+  {
+    id: 5,
+    title: "The Lean Startup",
+    author: "Eric Ries",
+    category: "Business",
+    price: 350,
+    stock: 7,
+    cover: "https://covers.openlibrary.org/b/isbn/9780307887894-L.jpg",
+  },
+];
