@@ -2,7 +2,7 @@
 import { BookOpen } from "lucide-react";
 import BookCard from "./BookCard";
 
-function BookGrid({ books, onBorrow, onBuy }) {
+function BookGrid({ books, onBorrow, onBuy, onManage, onDelete }) {
   if (!books.length) {
     return (
       <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center">
@@ -29,6 +29,8 @@ function BookGrid({ books, onBorrow, onBuy }) {
           book={book}
           onBorrow={onBorrow}
           onBuy={onBuy}
+          onManage={onManage}
+          onDelete={onDelete}
         />
       ))}
     </div>

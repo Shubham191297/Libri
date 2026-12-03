@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { BookOpen, Mail, Lock, ArrowRight } from "lucide-react";
+import { BookOpen, Mail, Lock, ArrowRight, Loader2 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
 function Login() {
@@ -10,17 +10,24 @@ function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
     setError("");
+    setLoading(true);
 
-    const result = login(email, password);
+    try {
+      const result = await login(email, password);
 
-    if (result.success) {
-      navigate("/dashboard");
-    } else {
-      setError(result.message);
+      if (result.success) {
+        navigate("/dashboard");
+      } else {
+        setError(result.message);
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -34,6 +41,7 @@ function Login() {
           </div>
           <span className="text-2xl font-bold">Libri</span>
         </div>
+
         <div className="relative z-10 max-w-lg">
           <p className="mb-5 text-sm font-semibold tracking-widest text-indigo-200">
             ONLINE LIBRARY MANAGEMENT SYSTEM
@@ -50,6 +58,7 @@ function Login() {
             enjoy a seamless digital library experience.
           </p>
         </div>
+
         <p className="relative z-10 text-sm text-indigo-200">
           © 2026 Libri. Your reading journey starts here.
         </p>
@@ -72,9 +81,11 @@ function Login() {
             <p className="mb-3 text-xs font-bold tracking-widest text-indigo-600">
               WELCOME BACK
             </p>
+
             <h2 className="text-3xl font-bold tracking-tight text-slate-900">
               Sign in to Libri
             </h2>
+
             <p className="mt-3 text-sm text-slate-500">
               Enter your account details to continue.
             </p>
@@ -85,12 +96,15 @@ function Login() {
               <label className="mb-2 block text-sm font-semibold text-slate-700">
                 Email address
               </label>
+
               <div className="flex items-center rounded-xl border border-slate-200 px-4 focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-500/10">
                 <Mail size={19} className="text-slate-400" />
+
                 <input
                   type="email"
                   required
                   value={email}
+                  disabled={loading}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   className="w-full bg-transparent px-3 py-4 text-sm text-slate-900 outline-none"
@@ -102,12 +116,15 @@ function Login() {
               <label className="mb-2 block text-sm font-semibold text-slate-700">
                 Password
               </label>
+
               <div className="flex items-center rounded-xl border border-slate-200 px-4 focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-500/10">
                 <Lock size={19} className="text-slate-400" />
+
                 <input
                   type="password"
                   required
                   value={password}
+                  disabled={loading}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
                   className="w-full bg-transparent px-3 py-4 text-sm text-slate-900 outline-none"
@@ -123,9 +140,20 @@ function Login() {
 
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-4 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700"
+              disabled={loading}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-4 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-70"
             >
-              Sign in <ArrowRight size={18} />
+              {loading ? (
+                <>
+                  <Loader2 size={18} className="animate-spin" />
+                  Signing in...
+                </>
+              ) : (
+                <>
+                  Sign in
+                  <ArrowRight size={18} />
+                </>
+              )}
             </button>
           </form>
 

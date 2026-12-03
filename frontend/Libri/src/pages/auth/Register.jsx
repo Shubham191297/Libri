@@ -1,6 +1,15 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { BookOpen, User, Mail, Lock, ArrowRight } from "lucide-react";
+import {
+  BookOpen,
+  User,
+  Mail,
+  Lock,
+  Phone,
+  MapPin,
+  ArrowRight,
+} from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
 function Register() {
@@ -10,26 +19,42 @@ function Register() {
   const [form, setForm] = useState({
     name: "",
     email: "",
+    phone: "",
+    address: "",
     password: "",
     role: "member",
   });
 
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const update = (key, value) => {
     setForm((old) => ({ ...old, [key]: value }));
   };
 
-  const submit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
     setError("");
+    setLoading(true);
 
-    const result = register(form.name, form.email, form.password, form.role);
+    try {
+      const result = await register(
+        form.name,
+        form.email,
+        form.password,
+        form.role,
+        form.phone,
+        form.address
+      );
 
-    if (result.success) {
-      navigate("/dashboard");
-    } else {
-      setError(result.message || "Registration failed.");
+      if (result.success) {
+        navigate("/dashboard");
+      } else {
+        setError(result.message);
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -43,6 +68,7 @@ function Register() {
           </div>
           <span className="text-2xl font-bold">Libri</span>
         </div>
+
         <div className="relative z-10 max-w-lg">
           <p className="mb-5 text-sm font-semibold tracking-widest text-indigo-200">
             ONLINE LIBRARY MANAGEMENT SYSTEM
@@ -92,7 +118,8 @@ function Register() {
             </p>
           </div>
 
-          <form onSubmit={submit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Full name */}
             <div>
               <label className="mb-2 block text-sm font-semibold text-slate-700">
                 Full name
@@ -111,6 +138,7 @@ function Register() {
               </div>
             </div>
 
+            {/* Email */}
             <div>
               <label className="mb-2 block text-sm font-semibold text-slate-700">
                 Email address
@@ -129,6 +157,45 @@ function Register() {
               </div>
             </div>
 
+            {/* Phone */}
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-slate-700">
+                Phone number
+              </label>
+
+              <div className="flex items-center rounded-xl border border-slate-200 px-4 focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-500/10">
+                <Phone size={19} className="text-slate-400" />
+                <input
+                  type="tel"
+                  required
+                  value={form.phone}
+                  onChange={(e) => update("phone", e.target.value)}
+                  placeholder="Your phone number"
+                  className="w-full bg-transparent px-3 py-4 text-sm text-slate-900 outline-none"
+                />
+              </div>
+            </div>
+
+            {/* Address */}
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-slate-700">
+                Address
+              </label>
+
+              <div className="flex items-center rounded-xl border border-slate-200 px-4 focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-500/10">
+                <MapPin size={19} className="text-slate-400" />
+                <input
+                  type="text"
+                  required
+                  value={form.address}
+                  onChange={(e) => update("address", e.target.value)}
+                  placeholder="Your address"
+                  className="w-full bg-transparent px-3 py-4 text-sm text-slate-900 outline-none"
+                />
+              </div>
+            </div>
+
+            {/* Password */}
             <div>
               <label className="mb-2 block text-sm font-semibold text-slate-700">
                 Password
@@ -148,6 +215,7 @@ function Register() {
               </div>
             </div>
 
+            {/* Account type */}
             <div>
               <label className="mb-2 block text-sm font-semibold text-slate-700">
                 Account type
@@ -163,18 +231,21 @@ function Register() {
               </select>
             </div>
 
+            {/* Error */}
             {error && (
               <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
                 {error}
               </p>
             )}
 
+            {/* Submit */}
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-4 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700"
+              disabled={loading}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-4 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Create account
-              <ArrowRight size={18} />
+              {loading ? "Creating account..." : "Create account"}
+              {!loading && <ArrowRight size={18} />}
             </button>
           </form>
 

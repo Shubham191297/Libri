@@ -1,12 +1,11 @@
-
 import { useAuth } from "../../context/AuthContext";
 import BookCover from "../common/BookCover";
 
-function BookCard({ book, onBorrow, onBuy }) {
+function BookCard({ book, onBorrow, onBuy, onManage, onDelete }) {
   const { user } = useAuth();
 
   const isMember = user?.role === "member";
-  const isLibrarian = user?.role === "librarian";
+  const isLibrarian = user?.role === "admin";
 
   return (
     <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md">
@@ -62,11 +61,19 @@ function BookCard({ book, onBorrow, onBuy }) {
         )}
 
         {isLibrarian && (
-          <div className="border-t border-slate-100 pt-4">
+          <div className="space-y-2 border-t border-slate-100 pt-4">
             <button
+              onClick={() => onManage(book)}
               className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
             >
               Manage book
+            </button>
+
+            <button
+              onClick={() => onDelete(book)}
+              className="w-full rounded-xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+            >
+              Delete book
             </button>
           </div>
         )}

@@ -1,60 +1,101 @@
-
 import { useMemo, useState } from "react";
 import { Plus, Search } from "lucide-react";
-
-import { initialBooks } from "../data/books";
 import { useAuth } from "../context/AuthContext";
-
+import { useBooks } from "../context/BookContext";
 import PageHeading from "../components/common/PageHeading";
 import BookGrid from "../components/books/BookGrid";
 import AddBookModal from "../components/books/AddBookModal";
+import EditBookModal from "../components/books/EditBookModal";
 
 function Books() {
   const { user } = useAuth();
 
-  const [books, setBooks] = useState(initialBooks);
+  const {
+    books,
+    addBook,
+    borrowBook: borrowBookFromContext,
+    updateBook,
+    deleteBook,
+    loading,
+    error,
+  } = useBooks();
+
   const [search, setSearch] = useState("");
   const [showModal, setShowModal] = useState(false);
+  const [editingBook, setEditingBook] = useState(null);
 
-  const isLibrarian = user?.role === "librarian";
+  const isLibrarian = user?.role === "admin";
 
   const filteredBooks = useMemo(() => {
     return books.filter((book) =>
-      `${book.title} ${book.author} ${book.category}`
+      `${book.title} ${book.author} ${book.category || ""}`
         .toLowerCase()
-        .includes(search.toLowerCase())
+        .includes(search.toLowerCase()),
     );
   }, [books, search]);
 
-  const addBook = (book) => {
-    setBooks((old) => [
-      {
-        ...book,
-        id: Date.now(),
-        color: "blue",
-        initials: book.title.slice(0, 2).toUpperCase(),
-      },
-      ...old,
-    ]);
+  const handleAddBook = async (bookData) => {
+    const result = await addBook(bookData);
+
+    if (!result.success) {
+      alert(result.message);
+      return;
+    }
 
     setShowModal(false);
+    alert("Book added successfully!");
   };
 
-  const borrowBook = (book) => {
+  const handleUpdateBook = async (bookData) => {
+    const result = await updateBook(editingBook.id, bookData);
+
+    if (!result.success) {
+      alert(result.message);
+      return;
+    }
+
+    setEditingBook(null);
+    alert("Book updated successfully!");
+  };
+
+  const borrowBook = async (book) => {
+    if (!user?.user_id) {
+      alert("Please log in to borrow a book.");
+      return;
+    }
+
     if (book.stock <= 0) {
       alert("This book is currently unavailable.");
       return;
     }
 
-    setBooks((old) =>
-      old.map((item) =>
-        item.id === book.id
-          ? { ...item, stock: item.stock - 1 }
-          : item
-      )
+    const result = await borrowBookFromContext(book.id, user.user_id);
+
+    if (!result.success) {
+      alert(result.error);
+      return;
+    }
+
+    alert(
+      `You successfully borrowed "${book.title}". Return it by ${result.borrowing.due_date}.`,
+    );
+  };
+
+  const handleDeleteBook = async (book) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${book.title}"?`,
     );
 
-    alert(`You borrowed ${book.title}`);
+    if (!confirmed) return;
+
+    const result = await deleteBook(book.id);
+
+    if (!result.success) {
+      alert(result.message);
+      return;
+    }
+
+    alert("Book deleted successfully!");
   };
 
   const buyBook = (book) => {
@@ -97,16 +138,42 @@ function Books() {
         </span>
       </div>
 
+      {loading && books.length === 0 && (
+        <p className="text-sm text-slate-500">Loading books...</p>
+      )}
+
+      {error && books.length === 0 && (
+        <p className="text-sm text-red-600">{error}</p>
+      )}
+
+      {!loading && !error && books.length === 0 && (
+        <p className="text-sm text-slate-500">
+          No books available in the catalogue.
+        </p>
+      )}
+
       <BookGrid
         books={filteredBooks}
         onBorrow={borrowBook}
         onBuy={buyBook}
+        onManage={setEditingBook}
+        onDelete={handleDeleteBook}
       />
 
       {showModal && (
         <AddBookModal
           onClose={() => setShowModal(false)}
-          onAdd={addBook}
+          onAdd={handleAddBook}
+          loading={loading}
+        />
+      )}
+
+      {editingBook && (
+        <EditBookModal
+          book={editingBook}
+          onClose={() => setEditingBook(null)}
+          onUpdate={handleUpdateBook}
+          loading={loading}
         />
       )}
     </div>

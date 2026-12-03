@@ -1,59 +1,85 @@
-
 import { createContext, useContext, useState } from "react";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
-    const savedUser = localStorage.getItem("pageturn_user");
+    const savedUser = localStorage.getItem("libri_user");
     return savedUser ? JSON.parse(savedUser) : null;
   });
 
-  const login = (email, password) => {
-    // Demo authentication only. Replace with backend API later.
-    if (!email || !password) {
-      return { success: false, message: "Please enter email and password." };
+  const login = async (email, password) => {
+    try {
+      const response = await fetch("http://127.0.0.1:8000/api/users/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        return {
+          success: false,
+          message: data.detail || "Invalid email or password.",
+        };
+      }
+
+      setUser(data);
+      localStorage.setItem("libri_user", JSON.stringify(data));
+
+      return { success: true };
+    } catch (error) {
+      return {
+        success: false,
+        message: "Unable to connect to the server. Please try again.",
+      };
     }
-
-    const role = email.toLowerCase().startsWith("admin")
-      ? "librarian"
-      : "member";
-
-    const loggedInUser = {
-      id: Date.now(),
-      name: email.split("@")[0],
-      email,
-      role,
-    };
-
-    setUser(loggedInUser);
-    localStorage.setItem("pageturn_user", JSON.stringify(loggedInUser));
-
-    return { success: true };
   };
 
-  const register = (name, email, password, role = "member") => {
-    // Demo registration only. Real registration will use the backend.
-    if (!name || !email || !password) {
-      return { success: false, message: "Please fill in all fields." };
+  const register = async (name, email, password, address, phone, role = "member") => {
+    try {
+      const response = await fetch("http://127.0.0.1:8000/api/users/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          password,
+          address,
+          phone,
+          role: "member",
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        return {
+          success: false,
+          message: data.detail || "Registration failed.",
+        };
+      }
+
+      setUser(data);
+      localStorage.setItem("libri_user", JSON.stringify(data));
+
+      return { success: true };
+    } catch (error) {
+      return {
+        success: false,
+        message: "Unable to connect to the server. Please try again.",
+      };
     }
-
-    const newUser = {
-      id: Date.now(),
-      name,
-      email,
-      role,
-    };
-
-    setUser(newUser);
-    localStorage.setItem("pageturn_user", JSON.stringify(newUser));
-
-    return { success: true };
   };
 
   const logout = () => {
     setUser(null);
-    localStorage.removeItem("pageturn_user");
+    localStorage.removeItem("libri_user");
   };
 
   return (
