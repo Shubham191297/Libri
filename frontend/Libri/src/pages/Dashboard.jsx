@@ -5,16 +5,58 @@ import {
   ShoppingBag,
   Wallet,
   ArrowRight,
+  Users,
+  ClipboardList,
+  AlertTriangle,
+  Library,
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useBooks } from "../context/BookContext";
 import PageHeading from "../components/common/PageHeading";
 
 function Dashboard() {
   const { user } = useAuth();
+  const { books } = useBooks();
 
-  const stats = [
+  const isLibrarian =
+    user?.role === "librarian" || user?.role === "admin";
+
+  // ADMIN / LIBRARIAN DASHBOARD
+  const adminStats = [
+    {
+      label: "Total books",
+      value: books.length,
+      note: "Books in your catalogue",
+      icon: BookOpen,
+      color: "bg-violet-100 text-violet-600",
+    },
+    {
+      label: "Registered members",
+      value: "—",
+      note: "Total library members",
+      icon: Users,
+      color: "bg-blue-100 text-blue-600",
+    },
+    {
+      label: "Active borrowings",
+      value: "—",
+      note: "Books currently borrowed",
+      icon: ClipboardList,
+      color: "bg-emerald-100 text-emerald-600",
+    },
+    {
+      label: "Overdue books",
+      value: "—",
+      note: "Books pending return",
+      icon: AlertTriangle,
+      color: "bg-orange-100 text-orange-600",
+    },
+  ];
+
+  // MEMBER DASHBOARD
+  const memberStats = [
     {
       label: "Currently borrowed",
       value: "0",
@@ -45,17 +87,24 @@ function Dashboard() {
     },
   ];
 
+  const stats = isLibrarian ? adminStats : memberStats;
+
   return (
     <div className="space-y-8">
       <PageHeading
-        title={`Welcome back, ${user?.name || "Reader"}!`}
-        description="Discover, borrow and manage your reading journey."
+        title={`Welcome back, ${user?.name || (isLibrarian ? "Admin" : "Reader")}!`}
+        description={
+          isLibrarian
+            ? "Manage your library, books and members."
+            : "Discover, borrow and manage your reading journey."
+        }
         action={
           <Link
             to="/books"
             className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700"
           >
-            Explore books <ArrowRight size={17} />
+            {isLibrarian ? "Manage books" : "Explore books"}
+            <ArrowRight size={17} />
           </Link>
         }
       />
@@ -67,19 +116,23 @@ function Dashboard() {
         </p>
 
         <h2 className="text-3xl font-bold">
-          Your next great read awaits.
+          {isLibrarian
+            ? "Manage your library efficiently."
+            : "Your next great read awaits."}
         </h2>
 
         <p className="mt-3 max-w-xl text-sm leading-7 text-indigo-100">
-          Explore a diverse collection of books, discover new
-          favourites and enjoy a seamless digital library experience.
+          {isLibrarian
+            ? "Manage your book catalogue, monitor library activity and keep your collection organised."
+            : "Explore a diverse collection of books, discover new favourites and enjoy a seamless digital library experience."}
         </p>
 
         <Link
           to="/books"
           className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-indigo-700 hover:bg-indigo-50"
         >
-          Browse catalogue <ArrowRight size={17} />
+          {isLibrarian ? "Open book catalogue" : "Browse catalogue"}
+          <ArrowRight size={17} />
         </Link>
       </section>
 
@@ -87,10 +140,13 @@ function Dashboard() {
       <section>
         <div className="mb-5">
           <h2 className="text-xl font-bold text-slate-800">
-            Your activity
+            {isLibrarian ? "Library overview" : "Your activity"}
           </h2>
+
           <p className="mt-1 text-sm text-slate-500">
-            An overview of your library activity
+            {isLibrarian
+              ? "An overview of your library management"
+              : "An overview of your library activity"}
           </p>
         </div>
 
@@ -108,6 +164,7 @@ function Dashboard() {
                     <p className="text-sm text-slate-500">
                       {stat.label}
                     </p>
+
                     <h3 className="mt-3 text-3xl font-bold text-slate-900">
                       {stat.value}
                     </h3>
@@ -126,6 +183,34 @@ function Dashboard() {
           })}
         </div>
       </section>
+
+      {/* Admin Quick Action */}
+      {isLibrarian && (
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl bg-indigo-100 p-3 text-indigo-600">
+              <Library size={24} />
+            </div>
+
+            <div>
+              <h2 className="font-bold text-slate-800">
+                Book catalogue management
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Add new books, update existing information or remove books.
+              </p>
+            </div>
+          </div>
+
+          <Link
+            to="/books"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+          >
+            Manage catalogue
+            <ArrowRight size={16} />
+          </Link>
+        </section>
+      )}
     </div>
   );
 }
