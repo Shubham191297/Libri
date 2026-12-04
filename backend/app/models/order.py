@@ -12,10 +12,16 @@ from sqlalchemy import (
     String,
     text
 )
-from sqlalchemy.orm import Mapped, mapped_column
+
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
+from app.models.order_item import OrderItem
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from app.models.order_item import OrderItem
 
 class Order(Base):
     __tablename__ = "orders"
@@ -81,4 +87,9 @@ class Order(Base):
         DateTime,
         nullable=False,
         server_default=text("CURRENT_TIMESTAMP")
+    )
+    
+    items: Mapped[list["OrderItem"]] = relationship(
+        "OrderItem",
+        back_populates="order"
     )

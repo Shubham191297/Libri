@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 const BookContext = createContext(null);
 
 const API_URL = "http://127.0.0.1:8000/api/books/";
+const ORDER_API_URL = "http://127.0.0.1:8000/api/orders/";
 
 function formatBook(book) {
   return {
@@ -181,6 +182,118 @@ export function BookProvider({ children }) {
     }
   };
 
+  const getBorrowedBooks = async (userId) => {
+    try {
+      const [borrowingResponse, booksResponse] = await Promise.all([
+        fetch("http://127.0.0.1:8000/api/borrowings/"),
+        fetch(API_URL),
+      ]);
+
+      if (!borrowingResponse.ok || !booksResponse.ok) {
+        throw new Error("Failed to fetch borrowed books.");
+      }
+
+      const borrowingData = await borrowingResponse.json();
+      const booksData = await booksResponse.json();
+
+      const bookMap = new Map(booksData.map((book) => [book.book_id, book]));
+
+      return borrowingData
+        .filter(
+          (record) =>
+            Number(record.user_id) === Number(userId) &&
+            record.status === "borrowed",
+        )
+        .map((record) => {
+          const book = bookMap.get(record.book_id);
+
+          return {
+            id: record.borrowing_id,
+            bookId: record.book_id,
+            title: book?.title || `Book #${record.book_id}`,
+            author: book?.author || "Unknown author",
+            borrowDate: record.borrow_date,
+            dueDate: record.due_date,
+            status: record.status,
+            fineAmount: record.fine_amount,
+          };
+        });
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  // Create a new order
+  const createOrder = async (bookId, userId, quantity = 1) => {
+    try {
+      const response = await fetch(ORDER_API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          user_id: userId,
+          items: [
+            {
+              book_id: bookId,
+              quantity: quantity,
+            },
+          ],
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Failed to place order.");
+      }
+
+      // Update frontend stock after successful purchase
+      setBooks((previousBooks) =>
+        previousBooks.map((book) =>
+          book.id === bookId ? { ...book, stock: book.stock - quantity } : book,
+        ),
+      );
+
+      return {
+        success: true,
+        order: data,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        error: err.message,
+      };
+    }
+  };
+
+  // Fetch orders belonging to a particular user
+  const getOrders = async (userId) => {
+    try {
+      const response = await fetch(ORDER_API_URL);
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Failed to fetch orders.");
+      }
+
+      const userOrders = data.filter(
+        (order) => Number(order.user_id) === Number(userId),
+      );
+
+      return {
+        success: true,
+        orders: userOrders,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        error: err.message,
+      };
+    }
+  };
+
   // Fetch books when the provider loads
   useEffect(() => {
     getBooks();
@@ -195,9 +308,12 @@ export function BookProvider({ children }) {
         error,
         getBooks,
         borrowBook,
+        getBorrowedBooks,
         addBook,
         updateBook,
         deleteBook,
+        createOrder,
+        getOrders,
       }}
     >
       {children}

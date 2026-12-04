@@ -6,6 +6,7 @@ from app.schemas.user import UserRegister
 from app.routes.users import router as users_router
 from app.routes.books import router as books_router
 from app.routes.borrowings import router as borrowings_router
+from app.routes.orders import router as orders_router
 from fastapi.middleware.cors import CORSMiddleware
 
 
@@ -29,6 +30,7 @@ app.add_middleware(
 app.include_router(users_router)
 app.include_router(books_router)
 app.include_router(borrowings_router)
+app.include_router(orders_router)
 
 @app.get("/")
 def home():

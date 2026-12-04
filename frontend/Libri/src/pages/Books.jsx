@@ -14,6 +14,7 @@ function Books() {
     books,
     addBook,
     borrowBook: borrowBookFromContext,
+    createOrder,
     updateBook,
     deleteBook,
     loading,
@@ -98,8 +99,33 @@ function Books() {
     alert("Book deleted successfully!");
   };
 
-  const buyBook = (book) => {
-    alert(`Purchase functionality for ${book.title} is coming next.`);
+  const buyBook = async (book) => {
+    if (!user?.user_id) {
+      alert("Please log in to purchase a book.");
+      return;
+    }
+
+    if (book.stock <= 0) {
+      alert("This book is currently unavailable.");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Do you want to purchase "${book.title}" for ₹${book.price}?`,
+    );
+
+    if (!confirmed) return;
+
+    const result = await createOrder(book.id, user.user_id);
+
+    if (!result.success) {
+      alert(result.error);
+      return;
+    }
+
+    alert(
+      `Your order has been placed successfully!\nOrder ID: ${result.order.order_id}\nAmount: ₹${result.order.total_amount}`,
+    );
   };
 
   return (

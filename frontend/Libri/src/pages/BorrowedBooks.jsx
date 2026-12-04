@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BookMarked,
   Clock3,
@@ -9,9 +9,53 @@ import {
 
 import { Link } from "react-router-dom";
 import PageHeading from "../components/common/PageHeading";
+import { useAuth } from "../context/AuthContext";
+import { useBooks } from "../context/BookContext";
 
 function BorrowedBooks() {
-  const [borrowed] = useState([]);
+  const { user } = useAuth();
+  const { getBorrowedBooks } = useBooks();
+
+  const [borrowed, setBorrowed] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const loadBorrowedBooks = async () => {
+      try {
+        setLoading(true);
+        const data = await getBorrowedBooks(user.user_id);
+        setBorrowed(data);
+      } catch (err) {
+        setError(err.message || "Unable to load borrowed books.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (user?.user_id) {
+      loadBorrowedBooks();
+    } else {
+      setLoading(false);
+    }
+  }, [user, getBorrowedBooks]);
+
+  const upcomingDeadlines = borrowed.filter((book) => {
+    const dueDate = new Date(book.dueDate);
+    const now = new Date();
+    const nextWeek = new Date();
+
+    nextWeek.setDate(now.getDate() + 7);
+
+    return dueDate >= now && dueDate <= nextWeek;
+  }).length;
+
+  const formatDate = (date) =>
+    new Date(date).toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
 
   return (
     <div className="space-y-8">
@@ -29,38 +73,24 @@ function BorrowedBooks() {
         }
       />
 
-      {/* Borrowing Summary */}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-slate-500">Active borrowings</p>
-              <h2 className="mt-2 text-3xl font-bold text-slate-900">
-                {borrowed.length}
-              </h2>
-            </div>
-            <div className="rounded-xl bg-violet-100 p-3 text-violet-600">
-              <BookMarked size={24} />
-            </div>
-          </div>
+          <p className="text-sm text-slate-500">Active borrowings</p>
+          <h2 className="mt-2 text-3xl font-bold text-slate-900">
+            {borrowed.length}
+          </h2>
+          <BookMarked className="mt-3 text-violet-600" size={24} />
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-slate-500">Upcoming deadlines</p>
-              <h2 className="mt-2 text-3xl font-bold text-slate-900">
-                0
-              </h2>
-            </div>
-            <div className="rounded-xl bg-orange-100 p-3 text-orange-600">
-              <Clock3 size={24} />
-            </div>
-          </div>
+          <p className="text-sm text-slate-500">Upcoming deadlines</p>
+          <h2 className="mt-2 text-3xl font-bold text-slate-900">
+            {upcomingDeadlines}
+          </h2>
+          <Clock3 className="mt-3 text-orange-600" size={24} />
         </div>
       </div>
 
-      {/* Current Borrowings */}
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="border-b border-slate-100 px-6 py-5">
           <h2 className="text-lg font-bold text-slate-800">
@@ -71,7 +101,15 @@ function BorrowedBooks() {
           </p>
         </div>
 
-        {borrowed.length === 0 ? (
+        {loading ? (
+          <p className="px-6 py-16 text-center text-slate-500">
+            Loading borrowed books...
+          </p>
+        ) : error ? (
+          <p className="px-6 py-16 text-center text-red-600">
+            {error}
+          </p>
+        ) : borrowed.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
             <div className="mb-5 rounded-2xl bg-indigo-50 p-5 text-indigo-600">
               <BookMarked size={34} />
@@ -112,7 +150,7 @@ function BorrowedBooks() {
 
                 <span className="inline-flex items-center gap-2 text-sm font-medium text-orange-600">
                   <Clock3 size={16} />
-                  Due: {book.dueDate}
+                  Due: {formatDate(book.dueDate)}
                 </span>
               </div>
             ))}

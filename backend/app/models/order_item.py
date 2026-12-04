@@ -1,4 +1,3 @@
-
 from datetime import datetime
 from decimal import Decimal
 
@@ -12,10 +11,14 @@ from sqlalchemy import (
     Numeric,
     text
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from app.models.order import Order
 
 class OrderItem(Base):
     __tablename__ = "order_items"
@@ -72,4 +75,9 @@ class OrderItem(Base):
         DateTime,
         nullable=False,
         server_default=text("CURRENT_TIMESTAMP")
+    )
+    
+    order: Mapped["Order"] = relationship(
+        "Order",
+        back_populates="items"
     )
