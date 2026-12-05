@@ -44,3 +44,9 @@ class OrderStatusUpdate(BaseModel):
 
 class PaymentStatusUpdate(BaseModel):
     payment_status: str
+    
+
+class RazorpayPaymentVerification(BaseModel):
+    razorpay_order_id: str = Field(min_length=1)
+    razorpay_payment_id: str = Field(min_length=1)
+    razorpay_signature: str = Field(min_length=1)

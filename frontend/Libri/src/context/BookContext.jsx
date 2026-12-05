@@ -26,7 +26,9 @@ export function BookProvider({ children }) {
     setError(null);
 
     try {
-      const response = await fetch(API_URL);
+      const response = await fetch(API_URL, {
+        cache: "no-store",
+      });
 
       const data = await response.json();
 
@@ -268,28 +270,135 @@ export function BookProvider({ children }) {
   };
 
   // Fetch orders belonging to a particular user
-  const getOrders = async (userId) => {
+  const getOrders = async (userId, isAdmin = false) => {
     try {
-      const response = await fetch(ORDER_API_URL);
+      const response = await fetch("http://127.0.0.1:8000/api/orders/");
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.detail || "Failed to fetch orders.");
+        return {
+          success: false,
+          error: data.detail || "Failed to fetch orders",
+        };
       }
 
-      const userOrders = data.filter(
-        (order) => Number(order.user_id) === Number(userId),
-      );
+      const filteredOrders = isAdmin
+        ? data
+        : data.filter((order) => Number(order.user_id) === Number(userId));
 
       return {
         success: true,
-        orders: userOrders,
+        orders: filteredOrders,
       };
-    } catch (err) {
+    } catch (error) {
       return {
         success: false,
-        error: err.message,
+        error: "Unable to connect to the server",
+      };
+    }
+  };
+
+  const cancelOrder = async (orderId) => {
+    try {
+      const response = await fetch(`${ORDER_API_URL}${orderId}`, {
+        method: "DELETE",
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        return {
+          success: false,
+          error: data.detail || "Failed to cancel order",
+        };
+      }
+
+      // Fetch the latest stock from the backend
+      await getBooks();
+
+      return {
+        success: true,
+        message: data.message || "Order cancelled successfully",
+      };
+    } catch (error) {
+      console.error("Cancellation error:", error);
+
+      return {
+        success: false,
+        error: "Unable to connect to the server",
+      };
+    }
+  };
+
+  // Complete an order
+  const completeOrder = async (orderId) => {
+    try {
+      const response = await fetch(`${ORDER_API_URL}${orderId}/status`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          status: "completed",
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        return {
+          success: false,
+          error: data.detail || "Failed to complete order",
+        };
+      }
+
+      return {
+        success: true,
+        message: data.message || "Order completed successfully",
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: "Unable to connect to the server",
+      };
+    }
+  };
+
+  const downloadInvoice = async (orderId) => {
+    try {
+      const response = await fetch(
+        `http://127.0.0.1:8000/api/orders/${orderId}/invoice`,
+      );
+
+      if (!response.ok) {
+        const data = await response.json();
+        return {
+          success: false,
+          error: data.detail || "Unable to download invoice",
+        };
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Libri_Invoice_${orderId}.pdf`;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.URL.revokeObjectURL(url);
+
+      return { success: true };
+    } catch (error) {
+      console.error("Invoice download error:", error);
+
+      return {
+        success: false,
+        error: "Unable to connect to the server",
       };
     }
   };
@@ -314,6 +423,9 @@ export function BookProvider({ children }) {
         deleteBook,
         createOrder,
         getOrders,
+        cancelOrder,
+        completeOrder,
+        downloadInvoice,
       }}
     >
       {children}

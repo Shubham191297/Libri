@@ -93,3 +93,15 @@ class Order(Base):
         "OrderItem",
         back_populates="order"
     )
+    
+    razorpay_order_id: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True,
+        unique=True
+    )
+
+    razorpay_payment_id: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True,
+        unique=True
+    )
