@@ -1,4 +1,3 @@
-
 from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -88,6 +87,8 @@ def get_borrowings(
 
 
 # Return a borrowed book
+
+# Return a borrowed book
 @router.put(
     "/{borrowing_id}/return",
     response_model=BorrowingResponse
@@ -122,9 +123,22 @@ def return_book(
             detail="Book record not found."
         )
 
-    borrowing.status = "returned"
-    borrowing.return_date = datetime.now()
+    return_date = datetime.now()
 
+    # Calculate overdue days
+    overdue_days = max(
+        0,
+        (return_date.date() - borrowing.due_date.date()).days
+    )
+
+    # Fine: Rs. 10 per overdue day
+    fine_per_day = Decimal("10.00")
+    borrowing.fine_amount = Decimal(overdue_days) * fine_per_day
+
+    borrowing.status = "returned"
+    borrowing.return_date = return_date
+
+    # Restore book stock
     book.stock += 1
 
     db.commit()
