@@ -1,0 +1,25 @@
+services:
+  libri-backend:
+    image: libri-backend:latest
+    container_name: libri-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    networks:
+      - libri
+  libri-db:
+    image: libri-db:latest
+    container_name: libri-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: libri
+    ports:
+      - "5432:5432"
+    networks:
+      - libri
+
+networks:
+  libri:
+    name: libri
