@@ -1,0 +1,1 @@
+export default serverURL = "http://libri-backend:8000";
