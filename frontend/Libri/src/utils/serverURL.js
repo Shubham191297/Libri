@@ -1,1 +1,1 @@
-export default serverURL = "http://libri-backend:8000";
+export const serverURL = "";

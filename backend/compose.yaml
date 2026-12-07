@@ -19,7 +19,13 @@ services:
       - "5432:5432"
     networks:
       - libri
-
+  libri-frontend:
+    image: libri-frontend:latest
+    container_name: libri-frontend
+    ports:
+      - "80:80"
+    networks:
+      - libri
 networks:
   libri:
     name: libri

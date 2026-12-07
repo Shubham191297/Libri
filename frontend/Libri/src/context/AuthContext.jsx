@@ -1,4 +1,7 @@
 import { createContext, useContext, useState } from "react";
+import {serverURL} from "../utils/serverURL";
+
+const API_URL = `${serverURL}/api/users/`;
 
 const AuthContext = createContext(null);
 
@@ -10,7 +13,7 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     try {
-      const response = await fetch("http://127.0.0.1:8000/api/users/login", {
+      const response = await fetch(`${API_URL}login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -41,7 +44,7 @@ export function AuthProvider({ children }) {
 
   const register = async (name, email, password, address, phone, role = "member") => {
     try {
-      const response = await fetch("http://127.0.0.1:8000/api/users/register", {
+      const response = await fetch(`${API_URL}register`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

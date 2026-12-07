@@ -12,6 +12,9 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useBooks } from "../context/BookContext";
 import PageHeading from "../components/common/PageHeading";
+import {serverURL} from "../utils/serverURL";
+
+const orderAPI_URL = `${serverURL}/api/orders/`;
 
 function Orders() {
   const { user } = useAuth();
@@ -93,7 +96,7 @@ function Orders() {
 
     try {
       const createResponse = await fetch(
-        `http://127.0.0.1:8000/api/orders/${order.order_id}/payment/create`,
+        `${orderAPI_URL}${order.order_id}/payment/create`,
         {
           method: "POST",
         },
@@ -122,7 +125,7 @@ function Orders() {
         handler: async function (response) {
           try {
             const verifyResponse = await fetch(
-              `http://127.0.0.1:8000/api/orders/${order.order_id}/payment/verify`,
+              `${orderAPI_URL}${order.order_id}/payment/verify`,
               {
                 method: "POST",
                 headers: {

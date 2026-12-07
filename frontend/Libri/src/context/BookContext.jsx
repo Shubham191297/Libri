@@ -1,9 +1,11 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { serverURL } from "../utils/serverURL";
 
 const BookContext = createContext(null);
 
-const API_URL = "http://127.0.0.1:8000/api/books/";
-const ORDER_API_URL = "http://127.0.0.1:8000/api/orders/";
+const API_URL = `${serverURL}/api/books/`;
+const ORDER_API_URL = `${serverURL}/api/orders/`;
+const BORROWING_API_URL = `${serverURL}/api/borrowings/`;
 
 function formatBook(book) {
   return {
@@ -83,7 +85,7 @@ export function BookProvider({ children }) {
   const borrowBook = async (bookId, userId) => {
     try {
       console.log(bookId, userId);
-      const response = await fetch("http://127.0.0.1:8000/api/borrowings/", {
+      const response = await fetch(BORROWING_API_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -187,7 +189,7 @@ export function BookProvider({ children }) {
   const getBorrowedBooks = async (userId) => {
     try {
       const [borrowingResponse, booksResponse] = await Promise.all([
-        fetch("http://127.0.0.1:8000/api/borrowings/"),
+        fetch(BORROWING_API_URL),
         fetch(API_URL),
       ]);
 
@@ -272,7 +274,7 @@ export function BookProvider({ children }) {
   // Fetch orders belonging to a particular user
   const getOrders = async (userId, isAdmin = false) => {
     try {
-      const response = await fetch("http://127.0.0.1:8000/api/orders/");
+      const response = await fetch(`${ORDER_API_URL}`);
 
       const data = await response.json();
 
@@ -368,7 +370,7 @@ export function BookProvider({ children }) {
   const downloadInvoice = async (orderId) => {
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/api/orders/${orderId}/invoice`,
+        `${ORDER_API_URL}${orderId}/invoice`,
       );
 
       if (!response.ok) {
