@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: libri-backend
+  namespace: libri
+  labels:
+    app: libri
+    tier: backend
+spec:
+  selector:
+    app: libri
+    tier: backend
+  ports:
+    - protocol: TCP
+      port: 8000
+      targetPort: 8000
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: libri-backend
+  namespace: libri
+  labels:
+    app: libri
+    tier: backend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: libri
+      tier: backend
+  template:
+    metadata:
+      labels:
+        app: libri
+        tier: backend
+    spec:
+      containers:
+      - name: python-fastapi
+        image: python:3.8-slim
+        ports:
+        - containerPort: 8000

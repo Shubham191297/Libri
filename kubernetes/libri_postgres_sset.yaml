@@ -1,0 +1,61 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: libri-db
+  namespace: libri
+  labels:
+    app: libri
+    tier: database
+spec:
+  ports:
+  - port: 5432
+    name: postgres
+    targetPort: 5432
+  clusterIP: None
+  selector:
+    app: libri
+    tier: database
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: libri-db-sset
+  namespace: libri
+  labels:
+    app: libri
+spec:
+  selector:
+    matchLabels:
+      app: libri
+      tier: database
+  serviceName: "libri-db"
+  replicas: 3
+  minReadySeconds: 10
+  template:
+    metadata:
+      labels:
+        app: libri
+        tier: database
+    spec:
+      terminationGracePeriodSeconds: 10
+      containers:
+      - name: postgres
+        image: registry.k8s.io/postgres:13
+        ports:
+        - containerPort: 5432
+          name: postgres
+        volumeMounts:
+        - name: postgresdb
+          mountPath: /var/lib/postgresql/data
+        envFrom:
+        - configMapRef:
+            name: libri-db-config
+  volumeClaimTemplates:
+  - metadata:
+      name: postgresdb
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      storageClassName: "my-storage-class"
+      resources:
+        requests:
+          storage: 1Gi

@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: libri-smtp-config
+  namespace: libri
+data:
+  SMTP_EMAIL: "thapliyalshubham8@gmail.com"
+  SMTP_SERVER: "smtp.gmail.com"
+  SMTP_PORT: "587"
