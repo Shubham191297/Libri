@@ -38,24 +38,55 @@ spec:
         tier: database
     spec:
       terminationGracePeriodSeconds: 10
+      serviceAccountName: libri-backend-sa
+      imagePullSecrets:
+      - name: ecr-registry-helper
       containers:
       - name: postgres
-        image: registry.k8s.io/postgres:13
+        image: 917553293196.dkr.ecr.us-west-1.amazonaws.com/libri-db
         ports:
         - containerPort: 5432
           name: postgres
         volumeMounts:
         - name: postgresdb
-          mountPath: /var/lib/postgresql/data
-        envFrom:
-        - configMapRef:
-            name: libri-db-config
+          mountPath: /var/lib/postgresql
+        - name: secrets-store-inline
+          mountPath: "/mnt/secrets-store"
+          readOnly: true
+        env:
+        - name: POSTGRES_USER
+          valueFrom:
+            configMapKeyRef:
+              name: libri-db-config
+              key: DB_USER
+        - name: POSTGRES_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: libri-db-config
+              key: DB_PORT
+        - name: POSTGRES_DB
+          valueFrom:
+            configMapKeyRef:
+              name: libri-db-config
+              key: DB_NAME
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: libri-backend-env
+              key: DB_PASSWORD
+      volumes:
+      - name: secrets-store-inline
+        csi:
+          driver: secrets-store.csi.k8s.io
+          readOnly: true
+          volumeAttributes:
+            secretProviderClass: "libri-secret-provider"
   volumeClaimTemplates:
   - metadata:
       name: postgresdb
     spec:
       accessModes: [ "ReadWriteOnce" ]
-      storageClassName: "my-storage-class"
+      storageClassName: "gp2"
       resources:
         requests:
           storage: 1Gi

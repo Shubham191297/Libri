@@ -73,6 +73,14 @@ resource "aws_eks_addon" "secret_store_csi_driver" {
   addon_name                  = "aws-secrets-store-csi-driver-provider"
   resolve_conflicts_on_create = "OVERWRITE"
 
+  configuration_values = jsonencode({
+    "secrets-store-csi-driver" = {
+      syncSecret = {
+        enabled = true
+      }
+    }
+  })
+
   depends_on = [
     aws_eks_addon.pod_identity_agent,
     aws_eks_pod_identity_association.libri_backend_identity_association,

@@ -36,8 +36,29 @@ spec:
         app: libri
         tier: backend
     spec:
+      serviceAccountName: libri-backend-sa
+      imagePullSecrets:
+      - name: "ecr-registry-helper"
       containers:
       - name: python-fastapi
-        image: python:3.8-slim
+        image: 917553293196.dkr.ecr.us-west-1.amazonaws.com/libri-backend
         ports:
         - containerPort: 8000
+        envFrom:
+        - configMapRef:
+            name: libri-db-config
+        - configMapRef:
+            name: libri-smtp-config
+        - secretRef:
+            name: libri-backend-env
+        volumeMounts:
+        - name: secrets-store-inline
+          mountPath: "/mnt/secrets-store"
+          readOnly: true
+      volumes:
+      - name: secrets-store-inline
+        csi:
+          driver: secrets-store.csi.k8s.io
+          readOnly: true
+          volumeAttributes:
+            secretProviderClass: "libri-secret-provider"

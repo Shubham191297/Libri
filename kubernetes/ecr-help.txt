@@ -1,0 +1,9 @@
+aws ecr get-login-password --region us-west-1 | docker login --username AWS --password-stdin 917553293196.dkr.ecr.us-west-1.amazonaws.com
+
+kubectl create secret docker-registry ecr-registry-helper `
+  --docker-server=$(aws sts get-caller-identity --query Account --output text).dkr.ecr.us-west-1.amazonaws.com `
+  --docker-username=AWS `
+  --docker-password=$(aws ecr get-login-password --region us-west-1) `
+  -n libri
+
+aws eks update-kubeconfig --region us-west-1 --name libri-eks-cluster
