@@ -1,2 +1,4 @@
 backend/.env
 terraform/.terraform/*
+pipeline/infra/.terraform/*
+pipeline/infra/jenkins_keys/*
