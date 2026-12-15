@@ -20,6 +20,7 @@ function Login() {
 
     try {
       const result = await login(email, password);
+      console.log("logging you in!!")
 
       if (result.success) {
         navigate("/dashboard");

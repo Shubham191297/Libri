@@ -7,3 +7,5 @@ kubectl create secret docker-registry ecr-registry-helper `
   -n libri
 
 aws eks update-kubeconfig --region us-west-1 --name libri-eks-cluster
+
+kubectl apply -f https://raw.githubusercontent.com/nginx/kubernetes-ingress/v5.8.2/deploy/crds.yaml

@@ -7,7 +7,6 @@ metadata:
     app: libri
     tier: frontend
 spec:
-  type: LoadBalancer
   selector:
     app: libri
     tier: frontend
@@ -40,7 +39,7 @@ spec:
       imagePullSecrets:
       - name: "ecr-registry-helper"
       containers:
-      - name: python-fastapi
+      - name: react-app
         image: 917553293196.dkr.ecr.us-west-1.amazonaws.com/libri-frontend
         ports:
         - containerPort: 80

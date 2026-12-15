@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: libri-ingress
+  namespace: libri
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: "aeec9b44c823e4934aba634d1979df05-43483214.us-west-1.elb.amazonaws.com"
+    http:
+      paths:
+      - path: /api
+        pathType: Prefix
+        backend:
+          service:
+            name: libri-backend
+            port:
+              number: 8000
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: libri-frontend
+            port:
+              number: 80
